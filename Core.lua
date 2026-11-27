@@ -175,10 +175,20 @@ local function VenueLines(kind)
     return kind == "raid" and ns.RAID or ns.DUNGEON
 end
 
+-- A friendly player's corpse: Cannibalize won't take it, so it's never a meal. Unsure (secret)
+-- counts as friendly.
+local function FriendlyPlayer(unit)
+    local player = UnitIsPlayer(unit)
+    if issecret(player) then return true end
+    if not player then return false end
+    local friend = UnitIsFriend("player", unit)
+    return issecret(friend) or friend and true or false
+end
+
 -- In a dungeon or raid, any dead target is taken for a meal: { venue = kind }. If the game hides
 -- whether it's dead, still a meal out of combat (unsure: no icon), never in a fight.
 local function VenueMeal(unit, kind)
-    if not UnitExists(unit) then return nil end
+    if not UnitExists(unit) or FriendlyPlayer(unit) then return nil end
     local dead = UnitIsDead(unit)
     if issecret(dead) then
         if InCombatLockdown() then return nil end
@@ -194,7 +204,7 @@ local function Corpse(unit)
     if kind then return VenueMeal(unit, kind) end
     if not UnitExists(unit) then return nil end
     local dead = UnitIsDead(unit)
-    if issecret(dead) or not dead then return nil end
+    if issecret(dead) or not dead or FriendlyPlayer(unit) then return nil end
     local ctype, typeID = UnitCreatureType(unit)
     local name = UnitName(unit)
     if issecret(ctype) or issecret(typeID) or issecret(name) then return nil end

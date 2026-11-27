@@ -23,7 +23,7 @@ read_globals = {
     "C_Spell", "C_Timer", "C_ChatInfo", "C_CVar", "issecretvalue",
     -- Global APIs
     "GetBuildInfo", "GetLocale", "GetInstanceInfo", "GetCVar", "GetSpellInfo", "GetSpellCooldown", "GetTime", "IsInInstance", "GetUnitSpeed", "CheckInteractDistance", "InCombatLockdown", "IsShiftKeyDown",
-    "UnitExists", "UnitCastingInfo", "UnitChannelInfo", "UnitIsDead", "UnitIsPlayer", "UnitCreatureType", "UnitName", "UnitRace", "SendChatMessage",
+    "UnitExists", "UnitCastingInfo", "UnitChannelInfo", "UnitIsDead", "UnitIsPlayer", "UnitIsFriend","UnitCreatureType", "UnitName", "UnitRace", "SendChatMessage",
     -- Other addons
     "EzAccentAPI",
 }

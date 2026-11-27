@@ -1,5 +1,9 @@
 # Dead But Delicious
 
+## v1.4.1
+
+- No more icon on a friendly player's corpse: Cannibalize won't eat them, so the critic no longer reviews a meal you can't have. The other faction's dead are still on the menu.
+
 ## v1.4.0
 
 - **Le critique parle français. Der Kritiker spricht Deutsch. El crítico habla español.** On a French, German or Spanish client every comment now comes in your language, from the murloc ("Salé, avec une finale iodée." / "Salzig, mit fischigem Abgang." / "Salado, con un final a pescado.") to Naxxramas, and so do the `/e` bites. `/dbd language english` keeps the English lines if you prefer them, `/dbd language auto` goes back. The undead accent only respells English lines, so translated comments are said plain.
