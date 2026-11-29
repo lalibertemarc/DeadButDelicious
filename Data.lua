@@ -48,7 +48,8 @@ ns.BITES = {
     "gnaws on a knuckle, deep in thought.",
 }
 
--- Lines are picked at random, never the same twice in a row. {name} = the corpse's name.
+-- Lines are picked at random among the half of their group said longest ago (Core's Pick, remembered across
+-- sessions), so a line comes back only after at least half the others. {name} = the corpse's name.
 
 local MURLOC = {
     "Murloc. Salty, with a fishy finish. Mrglrgl to you too.",

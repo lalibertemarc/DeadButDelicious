@@ -135,5 +135,62 @@ for locale, file in pairs(LOCALES) do
   check(printed[#printed]:find("Sample", 1, true) ~= nil, locale .. ": no sample after /dbd language")
 end
 
+-- 5. Repeats: a line comes back only after at least half its group was said, across a /reload too.
+do
+  local seed = 12345
+  local function rand(n) -- small LCG, so the run is the same every time
+    seed = (seed * 1103515245 + 12345) % 2147483648
+    if n then return seed % n + 1 end
+    return 0.99 -- never ns.ANY or a venue's own lines
+  end
+  local db = { chat = "SAY" }
+  local printed = {}
+  local function session()
+    local ns, env = load("enUS", { "Data.lua", "AccentRules.lua", "Accent.lua", "Core.lua" }, function(e)
+      e.issecretvalue = function() return false end
+      e.UnitExists = function() return true end
+      e.UnitIsDead = function() return true end
+      e.UnitCreatureType = function() return "Humanoid", 7 end
+      e.UnitName = function(unit) if unit == "player" then return "Grimbald" end return "Defias Bandit" end
+      e.UnitIsPlayer = function() return false end
+      e.UnitRace = function() return "Undead", "Scourge" end
+      e.CHAT_SAY_GET = "%s says: "
+      e.IsInInstance = function() return false end
+      e.InCombatLockdown = function() return false end
+      e.GetTime = function() return 100 end
+      e.strtrim = function(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
+      e.format = string.format
+      e.SlashCmdList = {}
+      e.ChatTypeInfo = {}
+      e.DEFAULT_CHAT_FRAME = { AddMessage = function(_, t) printed[#printed + 1] = t end }
+      e.DeadButDeliciousDB = db
+      e.DeadButDeliciousCharDB = { accent = "none" }
+      e.math = setmetatable({ random = rand }, { __index = math })
+    end)
+    return ns, env
+  end
+  local ns, env = session()
+  local lines
+  for _, f in ipairs(ns.FLESH) do if f.words[1] == "defias" then lines = f.lines end end
+  local n = #lines
+  for _ = 1, n * 2 do env.SlashCmdList.DEADBUTDELICIOUS("test") end
+  env = select(2, session()) -- a /reload: same saved table
+  for _ = 1, n * 2 do env.SlashCmdList.DEADBUTDELICIOUS("test") end
+  local last, said = {}, {}
+  for _, text in ipairs(printed) do
+    for j, line in ipairs(lines) do
+      if text:find((line:gsub("{name}", "Defias Bandit")), 1, true) then said[#said + 1] = j end
+    end
+  end
+  check(#said == n * 4, ("repeats: %d of %d comments matched a Defias line"):format(#said, n * 4))
+  local seenAll = {}
+  for i, j in ipairs(said) do
+    if last[j] then check(i - last[j] > n / 2, ("repeats: Defias line %d again after %d comments"):format(j, i - last[j])) end
+    last[j] = i
+    seenAll[j] = true
+  end
+  for j = 1, n do check(seenAll[j], "repeats: Defias line " .. j .. " never said") end
+end
+
 print(fails == 0 and "all passed" or (fails .. " failed"))
 if fails > 0 then os.exit(1) end

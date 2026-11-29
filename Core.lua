@@ -280,14 +280,53 @@ end
 ---------------------------------------------------------------------------
 -- Comments
 ---------------------------------------------------------------------------
-local lastPick = {} -- lines table -> index said last time
+-- Every line the addon can say, English and translated: Prune keeps only these in the saved memory.
+local function EachPool(fn)
+    for _, lines in ipairs({ ns.BITES, ns.MYSTERY, ns.ANY, ns.DUNGEON, ns.RAID }) do fn(lines) end
+    for _, f in ipairs(ns.FLESH) do fn(f.lines) end
+    for _, t in ipairs({ ns.RACES, ns.TYPES, ns.VENUES }) do
+        for _, lines in pairs(t) do fn(lines) end
+    end
+    for _, lines in pairs(TR) do fn(lines) end
+end
 
--- A random line from the table, not the one said last time.
+-- Memory of what was said: DeadButDeliciousDB.said[line text] = a count that grows with every line said
+-- (DeadButDeliciousDB.saidN), so a lower number = said longer ago, nil = never. Kept across sessions, so a
+-- long dungeon or a /reload doesn't start the lines over.
+local function Memory()
+    local db = DeadButDeliciousDB
+    db.said = db.said or {}
+    db.saidN = db.saidN or 0
+    return db.said
+end
+
+-- Drops lines no longer in the addon (edited or removed) from the memory.
+local function Prune()
+    local said, keep = Memory(), {}
+    EachPool(function(lines) for _, line in ipairs(lines) do keep[line] = true end end)
+    for line in pairs(said) do
+        if not keep[line] then said[line] = nil end
+    end
+end
+
+-- A random line among the half of the table said longest ago (never-said lines first), so a line comes back
+-- only after at least half the others were said; in table order on ties, so tests can predict it.
 local function Pick(lines)
-    local i = math.random(#lines)
-    if #lines > 1 and i == lastPick[lines] then i = i % #lines + 1 end
-    lastPick[lines] = i
-    return lines[i]
+    local said = Memory()
+    local n = #lines
+    if n == 1 then return lines[1] end
+    local ages = {}
+    for i = 1, n do ages[i] = said[lines[i]] or 0 end
+    table.sort(ages)
+    local cut = ages[math.ceil(n / 2)] -- said at or before this: may be picked
+    local pool = {}
+    for i = 1, n do
+        if (said[lines[i]] or 0) <= cut then pool[#pool + 1] = lines[i] end
+    end
+    local line = pool[math.random(#pool)]
+    DeadButDeliciousDB.saidN = DeadButDeliciousDB.saidN + 1
+    said[line] = DeadButDeliciousDB.saidN
+    return line
 end
 
 -- The game refuses chat messages past 255 bytes.
@@ -600,6 +639,7 @@ ev:SetScript("OnEvent", function(self, event, _, _, spellID)
             return
         end
         if EzAccentAPI then EzAccentAPI.OnAccentChanged(FromEzAccent) end
+        Prune()
         ApplyPosition()
         for _, e in ipairs({ "PLAYER_TARGET_CHANGED", "SPELLS_CHANGED", "PLAYER_REGEN_ENABLED", "SPELL_UPDATE_COOLDOWN" }) do
             self:RegisterEvent(e)
