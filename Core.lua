@@ -185,10 +185,22 @@ local function FriendlyPlayer(unit)
     return issecret(friend) or friend and true or false
 end
 
--- In a dungeon or raid, any dead target is taken for a meal: { venue = kind }. If the game hides
--- whether it's dead, still a meal out of combat (unsure: no icon), never in a fight.
+-- Not a meal when the game does tell its creature type and it isn't Humanoid/Undead (hounds and
+-- beetles in Blackrock Depths). Hidden type: can't tell, so it may be.
+local function Inedible(unit)
+    local ctype, typeID = UnitCreatureType(unit)
+    if issecret(typeID) then typeID = nil end
+    if issecret(ctype) then ctype = nil end
+    ctype = ns.TYPE_IDS[typeID] or (not typeID and ctype) or nil
+    if ctype then return not ns.EDIBLE[ctype] end
+    return typeID ~= nil -- a readable ID that isn't 6/7
+end
+
+-- In a dungeon or raid, any dead target whose type the game hides (or that is Humanoid/Undead)
+-- is taken for a meal: { venue = kind }. If the game hides whether it's dead, still a meal out
+-- of combat (unsure: no icon), never in a fight.
 local function VenueMeal(unit, kind)
-    if not UnitExists(unit) or FriendlyPlayer(unit) then return nil end
+    if not UnitExists(unit) or FriendlyPlayer(unit) or Inedible(unit) then return nil end
     local dead = UnitIsDead(unit)
     if issecret(dead) then
         if InCombatLockdown() then return nil end

@@ -4,6 +4,7 @@
 
 - **Fewer repeats on long runs.** The critic now remembers what it said, even across a `/reload` or a new day, and only picks among the comments it hasn't used in a while: a line comes back only after at least half the others for that meal. A long dungeon no longer hears the same review twice in ten minutes.
 - No more icon on a friendly player's corpse: Cannibalize won't eat them, so the critic no longer reviews a meal you can't have. The other faction's dead are still on the menu.
+- No more icon on dead hounds, beetles and other beasts in dungeons and raids: only humanoids and undead are a meal there too, whenever the game says what the corpse is.
 
 ## v1.4.0
 
